@@ -1,0 +1,186 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      --ink: #ffffff;
+      --ig-gradient: radial-gradient(
+        circle at 30% 107%,
+        #fdf497 0%,
+        #fdf497 5%,
+        #fd5949 45%,
+        #d6249f 60%,
+        #285aeb 90%
+      );
+      color: var(--ink);
+    }
+
+    /* Account name, top right, on screen the whole video */
+    #ov-name {
+      position: absolute;
+      right: 59px;
+      top: 36px;
+      font-family: "Inter", sans-serif;
+      font-weight: 600;
+      font-size: 57px;
+      line-height: 1;
+      letter-spacing: -0.01em;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Caption, centred in frame, on screen the whole video */
+    #ov-caption-row {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 8px;
+      overflow: visible;
+    }
+    #ov-caption {
+      font-family: "Inter", sans-serif;
+      font-weight: 600;
+      font-size: 89px;
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Instagram badge: icon with the handle under it */
+    .badge {
+      position: absolute;
+      width: 420px;
+      height: 200px;
+    }
+    #ov-badge-tr {
+      left: 1361px; /* right edge at x = 1781 */
+      top: 139px;
+    }
+    #ov-badge-bl {
+      left: 137px;
+      top: 601px;
+    }
+    .badge-inner {
+      position: absolute;
+      inset: 0;
+    }
+    .ig {
+      position: absolute;
+      top: 0;
+      width: 92px;
+      height: 92px;
+    }
+    #ov-badge-tr .ig {
+      right: 0;
+    }
+    #ov-badge-bl .ig {
+      left: 0;
+    }
+    .ig-layer {
+      position: absolute;
+      inset: 0;
+      -webkit-mask: url("assets/instagram.svg") center / contain no-repeat;
+      mask: url("assets/instagram.svg") center / contain no-repeat;
+    }
+    .ig-white {
+      background: var(--ink);
+    }
+    .ig-grad {
+      background: var(--ig-gradient);
+      opacity: 0;
+    }
+    .handle {
+      position: absolute;
+      top: 158px;
+      font-family: "Oswald", sans-serif;
+      font-weight: 600;
+      font-size: 42px;
+      line-height: 1;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+    #ov-badge-tr .handle {
+      right: 0;
+    }
+    #ov-badge-bl .handle {
+      left: 0;
+    }
+  </style>
+
+  <div
+    id="root"
+    data-composition-id="overlay"
+    data-width="1920"
+    data-height="1080"
+    data-composition-variables='[
+      {"id":"caption","type":"string","label":"Caption","default":"Your line goes here.","maxLength":48},
+      {"id":"name","type":"string","label":"Account name (top right)","default":"yourname","maxLength":24},
+      {"id":"handle","type":"string","label":"Handle (under the icon)","default":"@YOURHANDLE","maxLength":24}
+    ]'
+  >
+    <div id="ov-name" data-var-text="name">yourname</div>
+
+    <div id="ov-caption-row" data-layout-allow-overflow>
+      <div id="ov-caption" data-var-text="caption">Your line goes here.</div>
+    </div>
+
+    <!-- Badge top right: pops in, flashes the Instagram gradient, fades out just before 9 s -->
+    <div
+      id="ov-badge-tr"
+      class="clip badge"
+      data-start="0.15"
+      data-duration="8.85"
+      data-track-index="0"
+    >
+      <div id="ov-tr-inner" class="badge-inner">
+        <div id="ov-tr-ig" class="ig">
+          <div class="ig-layer ig-white"></div>
+          <div id="ov-tr-grad" class="ig-layer ig-grad"></div>
+        </div>
+        <div id="ov-tr-handle" class="handle" data-var-text="handle">@YOURHANDLE</div>
+      </div>
+    </div>
+
+    <!-- Badge lower left: takes over for the last stretch -->
+    <div
+      id="ov-badge-bl"
+      class="clip badge"
+      data-start="9.05"
+      data-duration="2.45"
+      data-track-index="0"
+    >
+      <div id="ov-bl-inner" class="badge-inner">
+        <div class="ig">
+          <div class="ig-layer ig-white"></div>
+        </div>
+        <div class="handle" data-var-text="handle">@YOURHANDLE</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    // Top-right badge: icon pops in, handle follows
+    tl.fromTo("#ov-tr-ig", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.2, ease: "power2.out" }, 0.15);
+    tl.fromTo("#ov-tr-handle", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 0.45);
+
+    // Icon flashes to the Instagram gradient and back
+    tl.fromTo("#ov-tr-grad", { opacity: 0 }, { opacity: 1, duration: 0.15, ease: "power1.out" }, 2.2);
+    tl.to("#ov-tr-grad", { opacity: 0, duration: 0.15, ease: "power1.in" }, 4.3);
+
+    // Fade out before the badge jumps to the lower left
+    tl.to("#ov-tr-inner", { opacity: 0, duration: 0.25, ease: "power2.in" }, 8.7);
+
+    // Lower-left badge fades in and holds to the end
+    tl.fromTo("#ov-bl-inner", { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power2.out" }, 9.05);
+
+    window.__timelines["overlay"] = tl;
+  </script>
+</template>
