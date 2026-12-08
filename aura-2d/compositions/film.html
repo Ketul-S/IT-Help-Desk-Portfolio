@@ -1,0 +1,381 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #000;
+      overflow: hidden;
+    }
+    .layer {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+    }
+    #film-caption-row {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 8px;
+      overflow: visible;
+    }
+    #film-caption {
+      color: #fff;
+      font-family: "Inter", sans-serif;
+      font-weight: 600;
+      font-size: 89px;
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.3);
+    }
+  </style>
+
+  <div
+    id="root"
+    data-composition-id="film"
+    data-width="1920"
+    data-height="1080"
+    data-composition-variables='[
+      {"id":"caption","type":"string","label":"Caption","default":"Your line goes here.","maxLength":48}
+    ]'
+  >
+    <!-- World: corridor, light, dust, glow behind the character -->
+    <svg id="film-world" class="layer" viewBox="0 0 1920 1080" data-layout-ignore>
+      <defs>
+        <linearGradient id="f-ceil" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#2a1909"/><stop offset="1" stop-color="#4a2e10"/>
+        </linearGradient>
+        <linearGradient id="f-floor" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stop-color="#3a220b"/><stop offset="1" stop-color="#7a5020"/>
+        </linearGradient>
+        <linearGradient id="f-wall" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#9a6626"/><stop offset="0.6" stop-color="#b47a32"/><stop offset="1" stop-color="#6e4617"/>
+        </linearGradient>
+        <radialGradient id="f-doorglow" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stop-color="#fff4d6" stop-opacity="0.95"/>
+          <stop offset="0.35" stop-color="#ffd98f" stop-opacity="0.45"/>
+          <stop offset="1" stop-color="#ffb347" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="f-reflect" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffe7b0" stop-opacity="0.55"/><stop offset="1" stop-color="#ffe7b0" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="f-cone" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffe3a3" stop-opacity="0.5"/><stop offset="1" stop-color="#ffe3a3" stop-opacity="0"/>
+        </linearGradient>
+        <radialGradient id="f-bloom" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stop-color="#fff3d2" stop-opacity="1"/>
+          <stop offset="0.45" stop-color="#ffcf7a" stop-opacity="0.55"/>
+          <stop offset="1" stop-color="#ff9e3d" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="f-ray" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stop-color="#fff1c9" stop-opacity="0.9"/><stop offset="1" stop-color="#fff1c9" stop-opacity="0"/>
+        </linearGradient>
+        <filter id="f-boil-w" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB">
+          <feTurbulence id="f-turb-w" type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="3" result="n"/>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+        <filter id="f-char" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+          <feTurbulence id="f-turb-c" type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="11" result="n"/>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/>
+          <feComponentTransfer in="d">
+            <feFuncR id="f-lr" type="linear" slope="0.05"/>
+            <feFuncG id="f-lg" type="linear" slope="0.05"/>
+            <feFuncB id="f-lb" type="linear" slope="0.05"/>
+          </feComponentTransfer>
+        </filter>
+        <filter id="f-soft" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB">
+          <feGaussianBlur stdDeviation="18"/>
+        </filter>
+      </defs>
+
+      <g id="film-corridor" filter="url(#f-boil-w)">
+        <polygon points="0,0 1920,0 1097.1,402.9 822.9,402.9" fill="url(#f-ceil)"/>
+        <polygon points="0,1080 1920,1080 1097.1,557.1 822.9,557.1" fill="url(#f-floor)"/>
+        <polygon points="0,0 822.9,402.9 822.9,557.1 0,1080" fill="url(#f-wall)"/>
+        <polygon points="0,770.0 822.9,512.9 822.9,557.1 0,1080" fill="#5e3a14" opacity="0.85"/>
+        <line x1="0" y1="770.0" x2="822.9" y2="512.9" stroke="#2c1a08" stroke-width="5"/>
+        <polygon points="1920,0 1097.1,402.9 1097.1,557.1 1920,1080" fill="url(#f-wall)"/>
+        <polygon points="1920,770.0 1097.1,512.9 1097.1,557.1 1920,1080" fill="#5e3a14" opacity="0.85"/>
+        <line x1="1920" y1="770.0" x2="1097.1" y2="512.9" stroke="#2c1a08" stroke-width="5"/>
+        <rect x="822.9" y="402.9" width="274.3" height="154.3" fill="#6a4415"/>
+        <polygon points="192.0,94.0 1728.0,94.0 1728.0,150.0 192.0,150.0" fill="#24160a"/>
+        <polygon points="454.7,222.6 1465.3,222.6 1465.3,259.5 454.7,259.5" fill="#24160a"/>
+        <polygon points="629.0,307.9 1291.0,307.9 1291.0,332.1 629.0,332.1" fill="#24160a"/>
+        <polygon points="736.7,360.7 1183.3,360.7 1183.3,377.0 736.7,377.0" fill="#24160a"/>
+        <polygon points="165.4,50.4 275.0,108.2 275.0,939.5 165.4,1014.6" fill="#c08a3c"/>
+        <polygon points="221.1,108.2 275.0,108.2 275.0,939.5 221.1,939.5" fill="#7a4d18"/>
+        <line x1="165.4" y1="50.4" x2="165.4" y2="1014.6" stroke="#f0c27a" stroke-width="5.4" opacity="0.7"/>
+        <polygon points="385.8,166.8 465.0,208.6 465.0,809.3 385.8,863.5" fill="#c08a3c"/>
+        <polygon points="426.1,208.6 465.0,208.6 465.0,809.3 426.1,809.3" fill="#7a4d18"/>
+        <line x1="385.8" y1="166.8" x2="385.8" y2="863.5" stroke="#f0c27a" stroke-width="3.9" opacity="0.7"/>
+        <polygon points="555.5,256.4 611.3,285.8 611.3,709.0 555.5,747.3" fill="#c08a3c"/>
+        <polygon points="583.8,285.8 611.3,285.8 611.3,709.0 583.8,709.0" fill="#7a4d18"/>
+        <line x1="555.5" y1="256.4" x2="555.5" y2="747.3" stroke="#f0c27a" stroke-width="2.7" opacity="0.7"/>
+        <polygon points="677.5,320.8 716.4,341.4 716.4,636.9 677.5,663.7" fill="#c08a3c"/>
+        <polygon points="697.3,341.4 716.4,341.4 716.4,636.9 697.3,636.9" fill="#7a4d18"/>
+        <line x1="677.5" y1="320.8" x2="677.5" y2="663.7" stroke="#f0c27a" stroke-width="1.9" opacity="0.7"/>
+        <polygon points="766.5,367.8 793.2,381.9 793.2,584.3 766.5,602.6" fill="#c08a3c"/>
+        <polygon points="780.1,381.9 793.2,381.9 793.2,584.3 780.1,584.3" fill="#7a4d18"/>
+        <line x1="766.5" y1="367.8" x2="766.5" y2="602.6" stroke="#f0c27a" stroke-width="1.5" opacity="0.7"/>
+        <polygon points="1754.6,50.4 1645.0,108.2 1645.0,939.5 1754.6,1014.6" fill="#c08a3c"/>
+        <polygon points="1698.9,108.2 1645.0,108.2 1645.0,939.5 1698.9,939.5" fill="#7a4d18"/>
+        <line x1="1754.6" y1="50.4" x2="1754.6" y2="1014.6" stroke="#f0c27a" stroke-width="5.4" opacity="0.7"/>
+        <polygon points="1534.2,166.8 1455.0,208.6 1455.0,809.3 1534.2,863.5" fill="#c08a3c"/>
+        <polygon points="1493.9,208.6 1455.0,208.6 1455.0,809.3 1493.9,809.3" fill="#7a4d18"/>
+        <line x1="1534.2" y1="166.8" x2="1534.2" y2="863.5" stroke="#f0c27a" stroke-width="3.9" opacity="0.7"/>
+        <polygon points="1364.5,256.4 1308.7,285.8 1308.7,709.0 1364.5,747.3" fill="#c08a3c"/>
+        <polygon points="1336.2,285.8 1308.7,285.8 1308.7,709.0 1336.2,709.0" fill="#7a4d18"/>
+        <line x1="1364.5" y1="256.4" x2="1364.5" y2="747.3" stroke="#f0c27a" stroke-width="2.7" opacity="0.7"/>
+        <polygon points="1242.5,320.8 1203.6,341.4 1203.6,636.9 1242.5,663.7" fill="#c08a3c"/>
+        <polygon points="1222.7,341.4 1203.6,341.4 1203.6,636.9 1222.7,636.9" fill="#7a4d18"/>
+        <line x1="1242.5" y1="320.8" x2="1242.5" y2="663.7" stroke="#f0c27a" stroke-width="1.9" opacity="0.7"/>
+        <polygon points="1153.5,367.8 1126.8,381.9 1126.8,584.3 1153.5,602.6" fill="#c08a3c"/>
+        <polygon points="1139.9,381.9 1126.8,381.9 1126.8,584.3 1139.9,584.3" fill="#7a4d18"/>
+        <line x1="1153.5" y1="367.8" x2="1153.5" y2="602.6" stroke="#f0c27a" stroke-width="1.5" opacity="0.7"/>
+        <polygon points="426.7,358.9 522.8,378.9 522.8,415.4 426.7,403.3" fill="#7b2a1a" stroke="#3a1208" stroke-width="3"/>
+        <polygon points="700.5,415.9 747.3,425.7 747.3,443.4 700.5,437.6" fill="#7b2a1a" stroke="#3a1208" stroke-width="3"/>
+        <polygon points="1329.2,393.1 1262.6,406.9 1262.6,432.2 1329.2,423.8" fill="#7b2a1a" stroke="#3a1208" stroke-width="3"/>
+        <rect id="film-door" x="924.3" y="447.1" width="71.4" height="110.0" fill="#fff1cc"/>
+        <polygon id="film-reflect" points="924.3,557.1 995.7,557.1 1090,1080 830,1080" fill="url(#f-reflect)"/>
+        <!-- ceiling lamp -->
+        <line x1="960" y1="252.6" x2="960" y2="236" stroke="#1a0f05" stroke-width="4"/>
+        <path d="M 922 262 Q 960 214 998 262 Z" fill="#2b1a0a"/>
+        <polygon id="film-cone" points="930,262 990,262 1260,1080 660,1080" fill="url(#f-cone)" opacity="0"/>
+      </g>
+
+      <!-- darkness that the lamp lifts -->
+      <rect id="film-dark" x="0" y="0" width="1920" height="1080" fill="#050302" opacity="0.88"/>
+
+      <!-- light that reads through the dark -->
+      <ellipse id="film-doorglow" cx="960" cy="502.1" rx="190" ry="170" fill="url(#f-doorglow)"/>
+      <ellipse id="film-bulb" cx="960" cy="266" rx="34" ry="16" fill="#fff2c2" opacity="0.15" filter="url(#f-soft)"/>
+
+      <g id="film-motes" opacity="0">
+          <circle class="mote" cx="713" cy="250" r="3.3" fill="#fff0c8" opacity="0.39"/>
+          <circle class="mote" cx="1010" cy="434" r="1.8" fill="#fff0c8" opacity="0.63"/>
+          <circle class="mote" cx="312" cy="493" r="1.8" fill="#fff0c8" opacity="0.40"/>
+          <circle class="mote" cx="854" cy="831" r="1.9" fill="#fff0c8" opacity="0.47"/>
+          <circle class="mote" cx="1138" cy="935" r="3.1" fill="#fff0c8" opacity="0.57"/>
+          <circle class="mote" cx="1627" cy="160" r="3.8" fill="#fff0c8" opacity="0.51"/>
+          <circle class="mote" cx="462" cy="221" r="2.4" fill="#fff0c8" opacity="0.80"/>
+          <circle class="mote" cx="513" cy="620" r="3.3" fill="#fff0c8" opacity="0.55"/>
+          <circle class="mote" cx="1027" cy="174" r="1.8" fill="#fff0c8" opacity="0.46"/>
+          <circle class="mote" cx="1213" cy="488" r="2.4" fill="#fff0c8" opacity="0.67"/>
+          <circle class="mote" cx="894" cy="378" r="3.7" fill="#fff0c8" opacity="0.73"/>
+          <circle class="mote" cx="602" cy="614" r="3.0" fill="#fff0c8" opacity="0.83"/>
+          <circle class="mote" cx="1281" cy="368" r="4.1" fill="#fff0c8" opacity="0.41"/>
+          <circle class="mote" cx="845" cy="771" r="2.0" fill="#fff0c8" opacity="0.62"/>
+          <circle class="mote" cx="315" cy="695" r="3.6" fill="#fff0c8" opacity="0.67"/>
+          <circle class="mote" cx="1486" cy="390" r="3.4" fill="#fff0c8" opacity="0.68"/>
+          <circle class="mote" cx="1072" cy="512" r="3.8" fill="#fff0c8" opacity="0.87"/>
+          <circle class="mote" cx="924" cy="691" r="1.8" fill="#fff0c8" opacity="0.74"/>
+          <circle class="mote" cx="1166" cy="974" r="3.7" fill="#fff0c8" opacity="0.51"/>
+          <circle class="mote" cx="800" cy="695" r="1.7" fill="#fff0c8" opacity="0.60"/>
+          <circle class="mote" cx="495" cy="221" r="1.8" fill="#fff0c8" opacity="0.77"/>
+          <circle class="mote" cx="441" cy="333" r="2.6" fill="#fff0c8" opacity="0.83"/>
+          <circle class="mote" cx="373" cy="506" r="3.0" fill="#fff0c8" opacity="0.84"/>
+          <circle class="mote" cx="1407" cy="863" r="2.3" fill="#fff0c8" opacity="0.58"/>
+          <circle class="mote" cx="762" cy="880" r="4.1" fill="#fff0c8" opacity="0.43"/>
+          <circle class="mote" cx="507" cy="319" r="2.2" fill="#fff0c8" opacity="0.62"/>
+          <circle class="mote" cx="1085" cy="346" r="1.6" fill="#fff0c8" opacity="0.58"/>
+          <circle class="mote" cx="777" cy="607" r="4.1" fill="#fff0c8" opacity="0.73"/>
+          <circle class="mote" cx="982" cy="651" r="3.4" fill="#fff0c8" opacity="0.38"/>
+          <circle class="mote" cx="1519" cy="791" r="3.9" fill="#fff0c8" opacity="0.79"/>
+          <circle class="mote" cx="809" cy="463" r="1.9" fill="#fff0c8" opacity="0.70"/>
+          <circle class="mote" cx="347" cy="178" r="2.1" fill="#fff0c8" opacity="0.44"/>
+          <circle class="mote" cx="736" cy="165" r="1.6" fill="#fff0c8" opacity="0.43"/>
+          <circle class="mote" cx="402" cy="433" r="1.7" fill="#fff0c8" opacity="0.83"/>
+          <circle class="mote" cx="1120" cy="248" r="2.3" fill="#fff0c8" opacity="0.54"/>
+          <circle class="mote" cx="770" cy="226" r="3.8" fill="#fff0c8" opacity="0.90"/>
+          <circle class="mote" cx="912" cy="536" r="1.8" fill="#fff0c8" opacity="0.41"/>
+          <circle class="mote" cx="740" cy="348" r="3.8" fill="#fff0c8" opacity="0.44"/>
+          <circle class="mote" cx="292" cy="938" r="3.0" fill="#fff0c8" opacity="0.43"/>
+          <circle class="mote" cx="1020" cy="143" r="3.0" fill="#fff0c8" opacity="0.89"/>
+      </g>
+
+      <!-- aura behind the character: scales with his walk -->
+      <g transform="translate(70 0)">
+      <g id="film-aura">
+        <g id="film-rays" opacity="0">
+          <polygon points="960,430 956,-600 964,-600" transform="rotate(-80 960 430)" fill="url(#f-ray)"/>
+          <polygon points="960,430 953,-600 967,-600" transform="rotate(-60 960 430)" fill="url(#f-ray)"/>
+          <polygon points="960,430 956,-600 964,-600" transform="rotate(-40 960 430)" fill="url(#f-ray)"/>
+          <polygon points="960,430 953,-600 967,-600" transform="rotate(-20 960 430)" fill="url(#f-ray)"/>
+          <polygon points="960,430 956,-600 964,-600" transform="rotate(0 960 430)" fill="url(#f-ray)"/>
+          <polygon points="960,430 953,-600 967,-600" transform="rotate(20 960 430)" fill="url(#f-ray)"/>
+          <polygon points="960,430 956,-600 964,-600" transform="rotate(40 960 430)" fill="url(#f-ray)"/>
+          <polygon points="960,430 953,-600 967,-600" transform="rotate(60 960 430)" fill="url(#f-ray)"/>
+          <polygon points="960,430 956,-600 964,-600" transform="rotate(80 960 430)" fill="url(#f-ray)"/>
+        </g>
+        <ellipse id="film-bloom" cx="960" cy="470" rx="430" ry="470" fill="url(#f-bloom)" opacity="0.4"/>
+      </g>
+      </g>
+    </svg>
+
+    <div id="film-caption-row" data-layout-allow-overflow>
+      <div id="film-caption" data-var-text="caption">Your line goes here.</div>
+    </div>
+
+    <!-- The character, drawn at his final size; #c-walk carries the walk in -->
+    <svg id="film-char" class="layer" viewBox="0 0 1920 1080" data-layout-allow-occlusion data-layout-ignore>
+      <defs>
+        <clipPath id="c-lens-clip">
+          <path d="M 878 332 L 952 330 L 946 372 C 930 384 895 382 884 370 Z"/>
+          <path d="M 968 330 L 1042 332 L 1036 370 C 1025 382 990 384 974 372 Z"/>
+        </clipPath>
+      </defs>
+      <g id="c-light" transform="translate(70 0)" filter="url(#f-char)">
+      <g id="c-walk">
+        <g id="c-bob">
+          <!-- coat and shirt -->
+          <path d="M 636 1090 L 664 764 C 672 690 718 650 790 632 L 880 606 L 960 640 L 1040 606 L 1130 632 C 1202 650 1248 690 1256 764 L 1284 1090 Z" fill="#23262e" stroke="#0b0c10" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M 905 596 L 1015 596 L 992 800 L 960 834 L 928 800 Z" fill="#6e1f2e"/>
+          <path d="M 940 650 L 960 700 L 980 650" fill="none" stroke="#4a1220" stroke-width="4"/>
+          <path d="M 878 600 L 906 594 L 952 826 L 898 762 L 858 652 Z" fill="#2f333d" stroke="#0b0c10" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M 1042 600 L 1014 594 L 968 826 L 1022 762 L 1062 652 Z" fill="#2f333d" stroke="#0b0c10" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M 868 552 L 908 598 L 880 646 L 840 600 Z" fill="#2a2e37" stroke="#0b0c10" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M 1052 552 L 1012 598 L 1040 646 L 1080 600 Z" fill="#2a2e37" stroke="#0b0c10" stroke-width="4" stroke-linejoin="round"/>
+          <!-- neck -->
+          <path d="M 916 496 L 1004 496 L 1012 606 L 960 640 L 908 606 Z" fill="#a86c47" stroke="#3b2114" stroke-width="4" stroke-linejoin="round"/>
+
+          <g id="c-head">
+            <ellipse cx="857" cy="362" rx="17" ry="33" fill="#b97d52" stroke="#3b2114" stroke-width="4"/>
+            <ellipse cx="1063" cy="362" rx="17" ry="33" fill="#a86c47" stroke="#3b2114" stroke-width="4"/>
+            <path d="M 862 330 C 860 250 905 205 960 205 C 1015 205 1060 250 1058 330 C 1057 400 1045 460 1015 505 C 995 532 975 545 960 545 C 945 545 925 532 905 505 C 875 460 863 400 862 330 Z" fill="#c88a5c" stroke="#3b2114" stroke-width="5"/>
+            <path d="M 1022 232 C 1050 262 1060 302 1058 340 C 1056 410 1043 465 1013 507 C 1030 450 1040 380 1030 300 Z" fill="#a46a43" opacity="0.7"/>
+            <!-- hair, swept back, one silver streak -->
+            <path d="M 850 332 C 828 250 848 168 920 143 C 976 124 1052 134 1082 186 C 1102 222 1092 282 1068 332 C 1062 282 1046 242 1010 226 C 975 212 935 216 905 233 C 878 251 862 291 858 337 Z" fill="#17171b" stroke="#08080a" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M 928 150 C 960 138 1002 144 1032 166 C 1000 166 965 173 940 192 C 946 176 941 161 928 150 Z" fill="#c7ccd6"/>
+            <!-- brows -->
+            <path id="c-brow-l" d="M 886 318 L 946 306 L 949 320 L 891 331 Z" fill="#141417"/>
+            <path id="c-brow-r" d="M 974 306 L 1034 318 L 1029 331 L 971 320 Z" fill="#141417"/>
+            <!-- eyes -->
+            <g id="c-eye-l">
+              <path d="M 895 350 C 910 338 935 338 948 350 C 935 361 910 361 895 350 Z" fill="#f4ede2" stroke="#2a1a10" stroke-width="3"/>
+              <circle class="c-pupil" cx="922" cy="350" r="8" fill="#1a1410"/>
+            </g>
+            <g id="c-eye-r">
+              <path d="M 972 350 C 985 338 1010 338 1025 350 C 1010 361 985 361 972 350 Z" fill="#f4ede2" stroke="#2a1a10" stroke-width="3"/>
+              <circle class="c-pupil" cx="998" cy="350" r="8" fill="#1a1410"/>
+            </g>
+            <!-- nose, mouth, goatee -->
+            <path d="M 960 362 L 949 420 C 955 429 966 429 976 422" fill="none" stroke="#7d4b2e" stroke-width="4" stroke-linecap="round"/>
+            <path id="c-mouth" d="M 928 463 C 945 467 975 467 992 463" fill="none" stroke="#5a2e22" stroke-width="5" stroke-linecap="round"/>
+            <path id="c-smirk" d="M 930 465 C 952 470 978 463 1000 448" fill="none" stroke="#5a2e22" stroke-width="5" stroke-linecap="round" opacity="0"/>
+            <path d="M 940 482 C 950 499 970 499 980 482 C 976 506 968 521 960 523 C 952 521 944 506 940 482 Z" fill="#1d1a1c"/>
+
+            <!-- sunglasses: start pushed up on the hair -->
+            <g id="c-glasses">
+              <path d="M 878 332 L 952 330 L 946 372 C 930 384 895 382 884 370 Z" fill="#0f2f36" stroke="#0a0a0c" stroke-width="5" stroke-linejoin="round"/>
+              <path d="M 968 330 L 1042 332 L 1036 370 C 1025 382 990 384 974 372 Z" fill="#0f2f36" stroke="#0a0a0c" stroke-width="5" stroke-linejoin="round"/>
+              <path d="M 950 338 Q 960 331 970 338" fill="none" stroke="#0a0a0c" stroke-width="5"/>
+              <path d="M 878 338 L 858 343 M 1042 338 L 1062 343" stroke="#0a0a0c" stroke-width="5"/>
+              <path d="M 890 340 L 905 340 M 980 340 L 995 340" stroke="#6fb3bf" stroke-width="3" opacity="0.6"/>
+              <g clip-path="url(#c-lens-clip)">
+                <rect id="c-glint" x="840" y="300" width="26" height="110" fill="#ffffff" opacity="0.85" transform="rotate(25 853 355)"/>
+              </g>
+            </g>
+          </g>
+
+          <!-- arm that brings the glasses down; parked below the frame -->
+          <g id="c-arm">
+            <path d="M 1104 420 L 1162 428 L 1262 1120 L 1176 1132 Z" fill="#23262e" stroke="#0b0c10" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M 1100 412 L 1162 420 L 1168 470 L 1106 462 Z" fill="#3a3e48" stroke="#0b0c10" stroke-width="4"/>
+            <path transform="translate(-30 -14)" d="M 1062 352 C 1060 330 1080 316 1100 322 C 1126 330 1140 366 1134 404 C 1130 424 1112 428 1100 418 C 1082 404 1066 380 1062 352 Z" fill="#c88a5c" stroke="#3b2114" stroke-width="4"/>
+            <path transform="translate(-30 -14)" d="M 1074 340 L 1058 330" stroke="#3b2114" stroke-width="4" stroke-linecap="round"/>
+          </g>
+        </g>
+      </g>
+      </g>
+    </svg>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const D = 11.5;
+    // Hand-drawn line boil: a new noise seed 12 times a second
+    const SEEDS = [3, 11, 23];
+    for (let k = 0; k < Math.ceil(D * 12); k++) {
+      tl.set("#f-turb-w", { attr: { seed: SEEDS[k % 3] } }, k / 12);
+      tl.set("#f-turb-c", { attr: { seed: SEEDS[(k + 1) % 3] } }, k / 12);
+    }
+
+    // The character is a silhouette until the light reaches him
+    tl.fromTo(["#f-lr", "#f-lg", "#f-lb"], { attr: { slope: 0.05 } }, { attr: { slope: 1 }, duration: 2.8, ease: "sine.inOut" }, 1.6);
+
+    // Lamp flickers on, then the corridor lights up
+    tl.set("#film-dark", { opacity: 0.6 }, 0.9)
+      .set("#film-bulb", { opacity: 0.9 }, 0.9)
+      .set("#film-dark", { opacity: 0.86 }, 1.0)
+      .set("#film-bulb", { opacity: 0.2 }, 1.0)
+      .set("#film-dark", { opacity: 0.55 }, 1.12)
+      .set("#film-bulb", { opacity: 1 }, 1.12)
+      .set("#film-dark", { opacity: 0.78 }, 1.22)
+      .set("#film-bulb", { opacity: 0.5 }, 1.22);
+    tl.to("#film-bulb", { opacity: 1, duration: 0.3, ease: "power2.out" }, 1.4);
+    tl.to("#film-dark", { opacity: 0, duration: 2.4, ease: "power2.inOut" }, 1.4);
+    tl.fromTo("#film-cone", { opacity: 0 }, { opacity: 0.55, duration: 2.0, ease: "power2.out" }, 1.4);
+    tl.fromTo("#film-motes", { opacity: 0 }, { opacity: 0.8, duration: 2.5, ease: "power1.out" }, 1.6);
+
+    // Dust drifts up the whole time (seeded per mote)
+    gsap.utils.toArray("#film-motes .mote").forEach((m, i) => {
+      const rise = 40 + ((i * 37) % 60);
+      const sway = ((i * 53) % 30) - 15;
+      tl.fromTo(m, { y: 0, x: 0 }, { y: -rise, x: sway, duration: D, ease: "none" }, 0);
+    });
+
+    // Walk toward camera, stop at 5.5 s
+    tl.fromTo(["#c-walk", "#film-aura"], { scale: 0.62, svgOrigin: "960 1080" }, { scale: 1, svgOrigin: "960 1080", duration: 5.5, ease: "sine.inOut" }, 0);
+    const STEP = 0.58;
+    for (let i = 0; i < 9; i++) {
+      const t0 = 0.2 + i * STEP;
+      const dir = i % 2 ? 1 : -1;
+      tl.to("#c-bob", { y: 10, rotation: dir * 1.2, svgOrigin: "960 1080", duration: STEP / 2, ease: "sine.inOut" }, t0);
+      tl.to("#c-bob", { y: -4, duration: STEP / 2, ease: "sine.inOut" }, t0 + STEP / 2);
+      tl.to("#c-head", { rotation: -dir * 0.8, svgOrigin: "960 560", duration: STEP, ease: "sine.inOut" }, t0 + 0.08);
+    }
+    const stopAt = 5.42; // 0.2 + 9 steps
+    tl.to("#c-bob", { y: 0, rotation: 0, svgOrigin: "960 1080", duration: 0.45, ease: "back.out(1.6)" }, stopAt);
+    tl.to("#c-head", { rotation: 0, svgOrigin: "960 560", duration: 0.5, ease: "power2.out" }, stopAt + 0.05);
+
+    // Blink and a glance at the camera
+    tl.to(["#c-eye-l", "#c-eye-r"], { scaleY: 0.1, transformOrigin: "50% 50%", duration: 0.07, ease: "power2.in" }, 3.4)
+      .to(["#c-eye-l", "#c-eye-r"], { scaleY: 1, transformOrigin: "50% 50%", duration: 0.1, ease: "power2.out" }, 3.47);
+    tl.to(".c-pupil", { x: -6, duration: 0.25, ease: "power2.out" }, 4.4)
+      .to(".c-pupil", { x: 0, duration: 0.3, ease: "power2.inOut" }, 5.0);
+
+    // Sunglasses: parked on the hair, pulled down by hand
+    tl.set("#c-glasses", { y: -150, rotation: -4, svgOrigin: "960 340" }, 0);
+    tl.fromTo("#c-arm", { y: 950, rotation: 6, svgOrigin: "1220 1126" }, { y: -150, rotation: 0, svgOrigin: "1220 1126", duration: 0.45, ease: "power3.out" }, 5.65);
+    tl.to("#c-arm", { y: 0, duration: 0.4, ease: "power2.inOut" }, 6.12);
+    tl.to("#c-glasses", { y: 0, rotation: 0, svgOrigin: "960 340", duration: 0.4, ease: "power2.inOut" }, 6.12);
+    tl.to("#c-head", { rotation: 1.5, svgOrigin: "960 560", duration: 0.2, ease: "power2.out" }, 6.12)
+      .to("#c-head", { rotation: 0, svgOrigin: "960 560", duration: 0.35, ease: "power2.inOut" }, 6.4);
+    tl.to("#c-arm", { y: 950, rotation: 8, svgOrigin: "1220 1126", duration: 0.4, ease: "power3.in" }, 6.6);
+    tl.fromTo("#c-glint", { x: 0 }, { x: 220, duration: 0.35, ease: "power2.inOut" }, 7.05);
+
+    // The nod: lift, dip, hold, rise into a smirk
+    tl.to("#c-head", { rotation: -2, y: -4, svgOrigin: "960 560", duration: 0.15, ease: "power2.out" }, 7.55)
+      .to("#c-head", { rotation: 6, y: 14, svgOrigin: "960 560", duration: 0.3, ease: "power2.inOut" }, 7.7)
+      .to("#c-head", { rotation: -1, y: -2, svgOrigin: "960 560", duration: 0.45, ease: "power3.out" }, 8.15)
+      .to("#c-head", { rotation: 0, y: 0, svgOrigin: "960 560", duration: 0.4, ease: "power2.inOut" }, 8.6);
+    tl.to("#c-mouth", { opacity: 0, duration: 0.12 }, 8.25)
+      .to("#c-smirk", { opacity: 1, duration: 0.12 }, 8.25)
+      .to("#c-brow-r", { rotation: -7, y: -5, svgOrigin: "1004 318", duration: 0.25, ease: "power2.out" }, 8.25);
+
+    // The aura: glow and rays bloom behind him, the door flares
+    tl.to("#film-bloom", { opacity: 0.95, scale: 1.18, svgOrigin: "960 470", duration: 1.3, ease: "power2.out" }, 9.0);
+    tl.fromTo("#film-rays", { opacity: 0 }, { opacity: 0.45, duration: 1.0, ease: "power2.out" }, 9.1);
+    tl.fromTo("#film-rays", { rotation: 0, svgOrigin: "960 430" }, { rotation: 8, svgOrigin: "960 430", duration: 2.4, ease: "none" }, 9.1);
+    tl.to("#film-doorglow", { scale: 1.35, svgOrigin: "960 502", duration: 1.2, ease: "power2.out" }, 9.0);
+
+    window.__timelines["film"] = tl;
+  </script>
+</template>
